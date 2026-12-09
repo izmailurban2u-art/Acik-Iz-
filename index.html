@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="Rekod belanja niaga dan rumah Acik Iz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Acik Iz</title>
+<style>
+:root{--bg:#f5f5f3;--card:#fff;--ink:#171717;--muted:#737373;--line:#e7e5e4;--red:#b91c1c;--green:#166534}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#171717;color:white;padding:22px 18px 18px;border-bottom:4px solid #b91c1c}
+.brand{font-size:25px;font-weight:850;letter-spacing:.2px}.sub{color:#d4d4d4;font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:4px 0 15px}
+.tab{border:1px solid var(--line);border-radius:13px;padding:13px;background:white;font-weight:750;color:#525252}
+.tab.active{background:#171717;color:white;border-color:#171717}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:21px;margin-top:5px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button,.filelabel{border:0;border-radius:12px;padding:13px 12px;font:700 14px system-ui;cursor:pointer}
+.primary{background:#171717;color:white}.secondary{background:#f1f1ef;color:#171717}
+input,select{width:100%;border:1px solid #d6d3d1;border-radius:11px;padding:12px;font:15px system-ui;background:white;color:#171717}
+label{display:block;font-size:12px;color:#57534e;font-weight:700;margin:11px 0 6px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.hidden{display:none!important}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item strong{display:block}.muted{color:var(--muted);font-size:12px;margin-top:3px}
+.amount{font-weight:800;white-space:nowrap}
+.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#f5f5f4;color:#444}
+.delete{background:#fee2e2;color:#991b1b;padding:7px 9px;margin-top:7px;font-size:12px}
+#receiptPreview{max-width:100%;max-height:190px;display:block;margin-top:10px;border-radius:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 15px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+button:disabled{opacity:.55}
+@media(min-width:600px){main{padding-top:22px}.stat strong{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ACIK IZ</div><div class="sub">Rekod belanja niaga & rumah</div></header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-kind="Niaga">🏪 Belanja Niaga</button>
+    <button class="tab" data-kind="Rumah">🏠 Belanja Rumah</button>
+  </div>
+  <section class="summary">
+    <div class="stat"><small>Jumlah bulan ini</small><strong id="monthTotal">RM0.00</strong></div>
+    <div class="stat"><small>Jumlah keseluruhan</small><strong id="allTotal">RM0.00</strong></div>
+  </section>
+  <section class="panel">
+    <h2 id="sectionTitle">Belanja Niaga</h2>
+    <div class="actions">
+      <button class="primary" id="manualBtn">＋ Rekod manual</button>
+      <button class="secondary" id="scanBtn">📷 Masuk resit</button>
+    </div>
+    <p class="note">Resit boleh disimpan sebagai rujukan. Sistem akan cuba membaca teks resit; semak dan sahkan jumlah sebelum simpan.</p>
+  </section>
+
+  <section class="panel hidden" id="entryPanel">
+    <h2 id="formTitle">Rekod belanja</h2>
+    <form id="expenseForm">
+      <div class="formgrid">
+        <div><label for="date">Tarikh</label><input id="date" type="date" required></div>
+        <div><label for="amount">Jumlah (RM)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+        <div class="full"><label for="description">Butiran belanja</label><input id="description" placeholder="Contoh: Udang, beras, bil elektrik" required></div>
+        <div><label for="category">Kategori</label><select id="category"></select></div>
+        <div><label for="method">Cara bayaran</label><select id="method"><option>Tunai</option><option>QR / DuitNow</option><option>Kad</option><option>Transfer</option><option>Lain-lain</option></select></div>
+        <div class="full"><label for="receipt">Gambar resit (pilihan)</label><input id="receipt" type="file" accept="image/*" capture="environment"></div>
+      </div>
+      <img id="receiptPreview" class="hidden" alt="Pratonton resit">
+      <div class="actions" style="margin-top:14px">
+        <button class="primary" type="submit">Simpan rekod</button>
+        <button class="secondary" type="button" id="cancelBtn">Batal</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel hidden" id="ocrPanel">
+    <h2>Baca resit</h2>
+    <input id="ocrFile" type="file" accept="image/*" capture="environment">
+    <img id="ocrPreview" class="hidden" alt="Pratonton resit">
+    <button class="secondary" id="readBtn" style="width:100%;margin-top:10px">Cuba baca resit</button>
+    <p id="ocrStatus" class="note">Pilih gambar resit. Bacaan automatik memerlukan internet semasa proses OCR.</p>
+    <textarea id="ocrText" rows="5" style="width:100%;border:1px solid #d6d3d1;border-radius:10px;padding:10px;font:13px system-ui" placeholder="Teks yang dibaca akan muncul di sini..." readonly></textarea>
+    <div class="actions" style="margin-top:10px">
+      <button class="primary" id="useOcrBtn">Isi rekod & semak</button>
+      <button class="secondary" id="closeOcrBtn">Tutup</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0">Rekod belanja</h2>
+      <select id="monthFilter" style="width:auto;max-width:145px"><option value="all">Semua bulan</option></select>
+    </div>
+    <div id="expenseList" class="list" style="margin-top:12px"></div>
+  </section>
+  <p class="note">Data versi awal disimpan dalam browser telefon ini sahaja. Buat backup berkala dan jangan clear data browser jika belum ada backup.</p>
+</main>
+<footer>ACIK IZ • Belanja lebih tersusun</footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let kind='Niaga', receiptData='', ocrImage='';
+let expenses=JSON.parse(localStorage.getItem('acikIzExpenses')||'[]');
+const cats={
+ Niaga:['Barang mentah','Stok','Minyak & gas','Pembungkusan','Peralatan','Penghantaran','Lain-lain'],
+ Rumah:['Barang dapur','Bil rumah','Anak-anak','Kenderaan','Kesihatan','Keperluan rumah','Lain-lain']
+};
+const money=n=>'RM'+Number(n||0).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('acikIzExpenses',JSON.stringify(expenses));render()}
+function setKind(k){kind=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));$('sectionTitle').textContent='Belanja '+k;fillCats();render()}
+function fillCats(){$('category').innerHTML=cats[kind].map(x=>`<option>${x}</option>`).join('')}
+function showForm(){ $('entryPanel').classList.remove('hidden'); $('ocrPanel').classList.add('hidden'); $('date').value=today(); $('amount').value='';$('description').value='';$('receipt').value='';receiptData='';$('receiptPreview').classList.add('hidden');$('formTitle').textContent='Rekod belanja '+kind;window.scrollTo({top:300,behavior:'smooth'})}
+function render(){
+ const month=today().slice(0,7), mine=expenses.filter(e=>e.kind===kind);
+ $('monthTotal').textContent=money(mine.filter(e=>e.date.startsWith(month)).reduce((s,e)=>s+e.amount,0));
+ $('allTotal').textContent=money(expenses.reduce((s,e)=>s+e.amount,0));
+ const months=[...new Set(mine.map(e=>e.date.slice(0,7)))].sort().reverse();
+ const selected=$('monthFilter').value;
+ $('monthFilter').innerHTML='<option value="all">Semua bulan</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');
+ $('monthFilter').value=months.includes(selected)?selected:'all';
+ const rows=mine.filter(e=>$('monthFilter').value==='all'||e.date.startsWith($('monthFilter').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="item"><div style="min-width:0"><strong>${esc(e.description)}</strong><div class="muted">${e.date} • ${esc(e.category)} • ${esc(e.method)}</div><div style="margin-top:5px"><span class="pill">${e.receipt?'Ada resit':'Manual'}</span></div>${e.receipt?`<button class="secondary" onclick="viewReceipt(${e.id})" style="padding:6px 8px;font-size:12px;margin-top:7px">Lihat resit</button>`:''}<button class="delete" onclick="delExpense(${e.id})">Padam</button></div><div class="amount">${money(e.amount)}</div></div>`).join(''):'<div class="empty">Belum ada rekod untuk bahagian ini.</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.delExpense=id=>{if(confirm('Padam rekod ini?')){expenses=expenses.filter(e=>e.id!==id);save()}};
+window.viewReceipt=id=>{const e=expenses.find(x=>x.id===id);if(e?.receipt){const w=window.open();if(w){w.document.write(`<img src="${e.receipt}" style="max-width:100%">`);w.document.close()}}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
+$('manualBtn').onclick=showForm;
+$('cancelBtn').onclick=()=>$('entryPanel').classList.add('hidden');
+$('monthFilter').onchange=render;
+$('receipt').onchange=async e=>{const f=e.target.files[0];if(!f)return;receiptData=await toData(f);$('receiptPreview').src=receiptData;$('receiptPreview').classList.remove('hidden')};
+function toData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+$('expenseForm').onsubmit=e=>{e.preventDefault();expenses.push({id:Date.now(),kind,date:$('date').value,amount:Number($('amount').value),description:$('description').value.trim(),category:$('category').value,method:$('method').value,receipt:receiptData});save();$('entryPanel').classList.add('hidden');};
+$('scanBtn').onclick=()=>{$('ocrPanel').classList.remove('hidden');$('entryPanel').classList.add('hidden');window.scrollTo({top:500,behavior:'smooth'})};
+$('closeOcrBtn').onclick=()=>$('ocrPanel').classList.add('hidden');
+$('ocrFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;ocrImage=await toData(f);$('ocrPreview').src=ocrImage;$('ocrPreview').classList.remove('hidden');$('ocrText').value=''};
+$('readBtn').onclick=async()=>{const f=$('ocrFile').files[0];if(!f)return alert('Pilih gambar resit dahulu.');if(!window.Tesseract)return alert('Modul OCR belum dapat dimuatkan. Cuba semula bila ada internet.');$('readBtn').disabled=true;$('ocrStatus').textContent='Sedang membaca resit...';try{const result=await Tesseract.recognize(f,'eng+msa');$('ocrText').value=result.data.text;$('ocrStatus').textContent='Dah siap. Semak bacaan—OCR mungkin tersalah baca angka.'}catch(err){$('ocrStatus').textContent='Tak berjaya membaca resit. Cuba gambar lebih jelas.'}finally{$('readBtn').disabled=false}};
+$('useOcrBtn').onclick=()=>{showForm();$('receiptPreview').src=ocrImage;$('receiptPreview').classList.toggle('hidden',!ocrImage);receiptData=ocrImage;const t=$('ocrText').value;const amounts=(t.match(/(?:RM|MYR)?\s*\d{1,5}[.,]\d{2}/gi)||[]).map(x=>Number(x.replace(/[^0-9.,]/g,'').replace(',','.'))).filter(x=>x>0);if(amounts.length)$('amount').value=Math.max(...amounts).toFixed(2);$('description').value='Belanja (semak daripada resit)';$('ocrPanel').classList.add('hidden')};
+fillCats();$('date').value=today();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
