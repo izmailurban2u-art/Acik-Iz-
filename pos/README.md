@@ -21,7 +21,7 @@ This folder is an isolated POS prototype. It does not replace the current Belanj
 ## Accuracy rules for the production version
 
 - Estimated usage from recipes must be visibly separated from physical stock counts.
-- A physical stock count / adjustment workflow is required to calibrate recipe yields.
+- Physical stock count and variance adjustment are available for raw ingredient profiles; prep-output stocktake and deeper variance reporting remain to be added.
 - Prototype sales and prep production now allocate ingredient consumption to actual purchase batches using FIFO and store cost snapshots; production still needs tests and a manual batch override for selected substitutes.
 - Every correction must create an audit record; do not silently overwrite purchase, recipe, stock or sale history.
 - Store money as integer sen in the production database; round only for display.
@@ -31,6 +31,6 @@ This folder is an isolated POS prototype. It does not replace the current Belanj
 
 ## Not production-ready yet
 
-This prototype currently stores demo data in browser localStorage. It has no Supabase connection, owner authentication, shared sync, receipt printing, cash drawer/payment reconciliation, stock-count screen, full FIFO batch costing, or integration with Belanja Niaga. Do not use it for live sales or treat its costs as final until these items are implemented and tested.
+This prototype currently stores demo data in browser localStorage. It has no Supabase connection, owner authentication, shared sync, receipt printing, cash drawer/payment reconciliation, prep-output stocktake, manual batch override, or integration with Belanja Niaga. FIFO batch allocation and physical count adjustment are prototype logic and still require scenario testing. Do not use it for live sales or treat its costs as final until these items are implemented and tested.
 
 Existing Belanja Niaga and Belanja Rumah screens and data are not modified by this isolated folder.
