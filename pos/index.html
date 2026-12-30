@@ -27,7 +27,7 @@
 <div id="yieldField"><label>Hasil satu batch (berapa pek / botol / portion)</label><input id="recipeYield" type="number" min="1" step="1" value="1"></div>
 <label>Komponen recipe</label><div id="recipeLines"></div><button type="button" class="secondary" id="addRecipeLine">＋ Tambah bahan / bancuhan</button>
 <button class="primary">Simpan Recipe</button></form></div>
-<div class="panel"><h2>Recipe tersimpan</h2><div id="recipeList"></div></div>
+<div class="panel"><h2>Rekod hasil batch bancuhan</h2><form id="prepForm"><label>Bancuhan / produk persediaan</label><select id="prepRecipe" required></select><label>Jumlah hasil siap (pek / botol / portion)</label><input id="prepQty" type="number" min="1" step="1" value="1" required><button class="primary">Rekod batch siap & tolak bahan</button></form><p class="note">Masukkan jumlah hasil sebenar selepas Boss siapkan batch. Sistem akan gunakan Recipe untuk kira bahan yang digunakan.</p></div><div class="panel"><h2>Recipe tersimpan</h2><div id="recipeList"></div></div>
 </section>
 <section id="stock" class="page"><h1>Stok bahan & hasil bancuhan</h1>
 <div class="panel"><h2>Daftar bahan / stok berasingan</h2><form id="ingredientForm"><label>Nama bahan</label><input id="ingredientName" placeholder="Contoh: Kicap Gajah" required><label>Kegunaan khusus (asingkan)</label><input id="ingredientUse" placeholder="Contoh: Goreng Kuetiau / Bancuhan Kicap" required><label>Unit stok</label><input id="ingredientUnit" placeholder="botol, pek, tin, keping..." required><button class="primary">Daftar stok</button></form></div>
