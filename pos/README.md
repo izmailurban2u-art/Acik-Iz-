@@ -22,7 +22,7 @@ This folder is an isolated POS prototype. It does not replace the current Belanj
 
 - Estimated usage from recipes must be visibly separated from physical stock counts.
 - A physical stock count / adjustment workflow is required to calibrate recipe yields.
-- Ingredient consumption must be costed against the actual purchase batches used (FIFO or explicit batch selection), not only a blended average.
+- Prototype sales and prep production now allocate ingredient consumption to actual purchase batches using FIFO and store cost snapshots; production still needs tests and a manual batch override for selected substitutes.
 - Every correction must create an audit record; do not silently overwrite purchase, recipe, stock or sale history.
 - Store money as integer sen in the production database; round only for display.
 - Recipe versions must be effective-dated so historical sales retain the recipe and costs that applied at the time.
