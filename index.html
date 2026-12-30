@@ -38,6 +38,21 @@ label{display:block;font-size:12px;color:#57534e;font-weight:700;margin:11px 0 6
 .delete{background:#fee2e2;color:#991b1b;padding:7px 9px;margin-top:7px;font-size:12px}
 #receiptPreview{max-width:100%;max-height:190px;display:block;margin-top:10px;border-radius:10px}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.category-grid label{margin:0;border:1px solid var(--line);border-radius:11px;padding:10px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.category-grid input{width:auto;min-width:18px;min-height:18px;accent-color:#171717}
+.pick-row{border:1px solid var(--line);border-radius:12px;padding:11px;margin:8px 0}
+.pick-head{display:flex;align-items:center;gap:9px;font-weight:700}
+.pick-head input{width:20px;height:20px;accent-color:#171717}
+.pick-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.pick-fields label{margin:0 0 5px}.pick-fields input{padding:10px;font-size:14px}
+.price-note{font-size:11px;color:var(--muted);margin-top:4px}
+.price-up{color:#b91c1c;font-weight:700}.price-down{color:#166534;font-weight:700}
+.total-strip{display:flex;justify-content:space-between;align-items:center;background:#f5f5f4;border-radius:12px;padding:13px;margin:12px 0;font-weight:800}
+.history-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.history-box summary{font-weight:700;cursor:pointer}
+@media(max-width:390px){.pick-fields{grid-template-columns:1fr 1fr}.pick-fields>div:last-child{grid-column:1/-1}}
+
 footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 15px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
 button:disabled{opacity:.55}
@@ -67,17 +82,49 @@ button:disabled{opacity:.55}
   <section class="panel hidden" id="entryPanel">
     <h2 id="formTitle">Rekod belanja</h2>
     <form id="expenseForm">
+      <div><label for="date">Tarikh</label><input id="date" type="date" required></div>
+      <div id="niagaBuilder">
+        <label for="category">Kategori bahan</label><select id="category"></select>
+        <div id="itemPicker" class="list" style="margin-top:10px"></div>
+        <div id="gasBuilder" class="panel hidden" style="margin:10px 0;padding:12px">
+          <strong>Gas & Alatan</strong>
+          <label for="gasType">Jenis</label><select id="gasType"><option>Gas</option><option>Alatan</option><option>Lain-lain</option></select>
+          <label for="gasName">Nama barang</label><input id="gasName" placeholder="Contoh: Tong gas 14kg">
+          <div class="pick-fields">
+            <div><label for="gasQty">Kuantiti</label><input id="gasQty" type="number" min="0.01" step="0.01" value="1"></div>
+            <div><label for="gasUnit">Unit</label><input id="gasUnit" value="unit"></div>
+            <div><label for="gasPrice">Harga seunit (RM)</label><input id="gasPrice" type="number" min="0" step="0.01" placeholder="Isi harga"></div>
+          </div>
+          <button type="button" class="secondary" id="addGasItem" style="width:100%;margin-top:10px">＋ Tambah ke senarai</button>
+        </div>
+        <div id="customItemBuilder" class="panel" style="margin:10px 0;padding:12px">
+          <strong>Tambah barang yang tiada dalam senarai</strong>
+          <input id="customItemName" placeholder="Nama barang baharu" style="margin-top:8px">
+          <div class="pick-fields">
+            <div><label for="customItemUnit">Unit</label><input id="customItemUnit" value="unit"></div>
+            <div><label for="customItemPrice">Harga terakhir (RM)</label><input id="customItemPrice" type="number" min="0" step="0.01" placeholder="Belum ada harga"></div>
+            <div><label for="customItemQty">Kuantiti</label><input id="customItemQty" type="number" min="0.01" step="0.01" value="1"></div>
+          </div>
+          <button type="button" class="secondary" id="addCustomItem" style="width:100%;margin-top:10px">＋ Tambah & pilih barang</button>
+        </div>
+        <div id="selectedItemsList" class="list" style="margin-top:12px"></div>
+        <div id="selectedSummary" class="total-strip"><span>Jumlah resit</span><span id="liveTotal">RM0.00</span></div>
+        <p class="note">Tanda barang yang dibeli. Harga terakhir akan terisi automatik; Boss boleh ubah jika harga berubah. Kuantiti diisi sendiri.</p>
+      </div>
+      <div id="houseBuilder" class="hidden">
+        <div class="formgrid">
+          <div><label for="houseAmount">Jumlah (RM)</label><input id="houseAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+          <div><label for="houseCategory">Kategori</label><select id="houseCategory"></select></div>
+          <div class="full"><label for="houseDescription">Butiran belanja</label><input id="houseDescription" placeholder="Contoh: Barang dapur, bil elektrik"></div>
+        </div>
+      </div>
       <div class="formgrid">
-        <div><label for="date">Tarikh</label><input id="date" type="date" required></div>
-        <div><label for="amount">Jumlah (RM)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
-        <div class="full"><label for="description">Butiran belanja</label><input id="description" placeholder="Contoh: Udang, beras, bil elektrik" required></div>
-        <div><label for="category">Kategori</label><select id="category"></select></div>
-        <div><label for="method">Cara bayaran</label><select id="method"><option>Tunai</option><option>QR / DuitNow</option><option>Kad</option><option>Transfer</option><option>Lain-lain</option></select></div>
+        <div class="full"><label for="method">Cara bayaran</label><select id="method"><option>Tunai</option><option>QR / DuitNow</option><option>Kad</option><option>Transfer</option><option>Lain-lain</option></select></div>
         <div class="full"><label for="receipt">Gambar resit (pilihan)</label><input id="receipt" type="file" accept="image/*" capture="environment"></div>
       </div>
       <img id="receiptPreview" class="hidden" alt="Pratonton resit">
       <div class="actions" style="margin-top:14px">
-        <button class="primary" type="submit">Simpan rekod</button>
+        <button class="primary" type="submit">Simpan semua barang</button>
         <button class="secondary" type="button" id="cancelBtn">Batal</button>
       </div>
     </form>
@@ -96,6 +143,10 @@ button:disabled{opacity:.55}
     </div>
   </section>
 
+  <section class="panel" id="priceHistoryPanel">
+    <h2>📈 Sejarah perubahan harga</h2>
+    <div id="priceHistoryList" class="list"><div class="empty">Belum ada perubahan harga direkodkan.</div></div>
+  </section>
   <section class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <h2 style="margin:0">Rekod belanja</h2>
@@ -112,42 +163,73 @@ const $=id=>document.getElementById(id);
 let kind='Niaga', receiptData='', ocrImage='';
 let expenses=JSON.parse(localStorage.getItem('acikIzExpenses')||'[]');
 const cats={
- Niaga:['Barang mentah','Stok','Minyak & gas','Pembungkusan','Peralatan','Penghantaran','Lain-lain'],
+ Niaga:['Bahan Kuetiau','Bahan Burger','Bahan Roti Manpuku','Bahan Cili Jeruk','Bahan Sambal','Bahan Asas Menu Santai','Bahan Papa','Bahan Pipi','Bahan Rempah','Bahan Harian','Bahan Umum','Gas & Alatan'],
  Rumah:['Barang dapur','Bil rumah','Anak-anak','Kenderaan','Kesihatan','Keperluan rumah','Lain-lain']
 };
+const catalogue={
+ 'Bahan Kuetiau':[
+  ['Kuetiau 1kg',3.30,'kg'],['Udang',null,'kg'],['Kerang',null,'kg'],['Taugeh',1.80,'kg'],['Kucai',null,'ikat'],['Sotong Frozen',null,'kg'],
+  ['Kicap Cair Eagle',6.90,'botol'],['Kicap sotong',2.90,'botol'],['Kicap gajah',11.65,'botol'],['Aji anazri 1kg',9.70,'pek']
+ ],
+ 'Bahan Burger':[
+  ['Roti Sedap bun kosong mega',3.70,'pek'],['Patty Daging Salim 350g (5)',5.80,'pek'],['Patty ayam Salim 350g (5)',5.20,'pek'],['Cheese',null,'pek'],['Esberg Pineapple Slice (10pcs)',5.90,'pek'],['Lee n Perrin',14.65,'botol']
+ ],
+ 'Bahan Roti Manpuku':[
+  ['Inti sari John pendek (10)',5.90,'pek'],['Daging kisar',null,'kg'],['Ayam kisar',null,'kg']
+ ],
+ 'Bahan Cili Jeruk':[['Cili hijau',null,'kg'],['Cili padi',null,'kg'],['Cuka',null,'botol']],
+ 'Bahan Sambal':[['Cili kering 1kg',17.90,'pek'],['Belacan',2.50,'unit'],['Bawang putih',null,'kg']],
+ 'Bahan Asas Menu Santai':[
+  ['Kimball Cheese Sos',null,'botol'],['Cheese Sos Cap Jagung',12.50,'botol'],['Madu',null,'botol'],['Kimball bbq sauce',9.80,'botol'],['Mustard',null,'botol'],['Tortilla Chips 2kg',42,'pek'],['Cili sos',null,'botol'],['Margerine puteri 1kg',6.55,'pek']
+ ],
+ 'Bahan Papa':[['Roti Gardenia',4.30,'bungkus'],['Sardin marina',null,'tin']],
+ 'Bahan Pipi':[['Roti Gardenia',4.30,'bungkus'],['Isi ayam',null,'kg'],['Mushroom',3.50,'pek'],['Cheese Slice',null,'pek']],
+ 'Bahan Rempah':[
+  ['Sos seasoning Maggi',null,'botol'],['Black pepper',null,'pek'],['Cayenne',null,'pek'],['Cili flake',5.49,'pek'],['Bawang merah',null,'kg'],['Bawang holland',null,'kg'],['Bawang putih',null,'kg'],['Tumix',null,'pek'],['Mayo',null,'botol']
+ ],
+ 'Bahan Harian':[['Telur',null,'tray'],['Minyak masak',2.50,'pek'],['Gula 1kg',2.85,'pek'],['Tepung Bistari',null,'pek']],
+ 'Bahan Umum':[
+  ['Tissue',7,'pek'],['Kertas Balut Burger',null,'pek'],['Kertas Balut John',null,'pek'],['Bekas Tapau',null,'pek'],['Bekas Nachos (50pcs)',null,'pek'],['Bekas Burger (50pcs)',null,'pek'],['Kotak Papper L (50pcs)',null,'pek'],['Sauce Dish',null,'pek'],['ABBA ware 750 container (50pcs)',18.90,'pek'],['CB 20oz Container (50pcs)',5.60,'pek'],['Axion',6.30,'botol'],['Plastic',1.70,'pek']
+ ]
+};
 const money=n=>'RM'+Number(n||0).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const priceBook=JSON.parse(localStorage.getItem('acikIzPriceBook')||'{}');
+const customItems=JSON.parse(localStorage.getItem('acikIzCustomItems')||'{}');
+let selectedItems=[];
+function keyFor(category,name){return category+'::'+name.toLowerCase().trim()}
+function savePriceStores(){localStorage.setItem('acikIzPriceBook',JSON.stringify(priceBook));localStorage.setItem('acikIzCustomItems',JSON.stringify(customItems))}
+function seedPrices(){for(const [cat,items] of Object.entries(catalogue)){for(const [name,price,unit] of items){if(price!==null){const key=keyFor(cat,name);if(!priceBook[key])priceBook[key]={lastPrice:price,unit,history:[{date:'2026-12-30',price,source:'Harga asal'}]}}}}savePriceStores()}
+seedPrices();
 function save(){localStorage.setItem('acikIzExpenses',JSON.stringify(expenses));render()}
-function setKind(k){kind=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));$('sectionTitle').textContent='Belanja '+k;fillCats();render()}
-function fillCats(){$('category').innerHTML=cats[kind].map(x=>`<option>${x}</option>`).join('')}
-function showForm(){ $('entryPanel').classList.remove('hidden'); $('ocrPanel').classList.add('hidden'); $('date').value=today(); $('amount').value='';$('description').value='';$('receipt').value='';receiptData='';$('receiptPreview').classList.add('hidden');$('formTitle').textContent='Rekod belanja '+kind;window.scrollTo({top:300,behavior:'smooth'})}
-function render(){
- const month=today().slice(0,7), mine=expenses.filter(e=>e.kind===kind);
- $('monthTotal').textContent=money(mine.filter(e=>e.date.startsWith(month)).reduce((s,e)=>s+e.amount,0));
- $('allTotal').textContent=money(expenses.reduce((s,e)=>s+e.amount,0));
- const months=[...new Set(mine.map(e=>e.date.slice(0,7)))].sort().reverse();
- const selected=$('monthFilter').value;
- $('monthFilter').innerHTML='<option value="all">Semua bulan</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');
- $('monthFilter').value=months.includes(selected)?selected:'all';
- const rows=mine.filter(e=>$('monthFilter').value==='all'||e.date.startsWith($('monthFilter').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
- $('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="item"><div style="min-width:0"><strong>${esc(e.description)}</strong><div class="muted">${e.date} • ${esc(e.category)} • ${esc(e.method)}</div><div style="margin-top:5px"><span class="pill">${e.receipt?'Ada resit':'Manual'}</span></div>${e.receipt?`<button class="secondary" onclick="viewReceipt(${e.id})" style="padding:6px 8px;font-size:12px;margin-top:7px">Lihat resit</button>`:''}<button class="delete" onclick="delExpense(${e.id})">Padam</button></div><div class="amount">${money(e.amount)}</div></div>`).join(''):'<div class="empty">Belum ada rekod untuk bahagian ini.</div>';
-}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setKind(k){kind=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));$('sectionTitle').textContent='Belanja '+k;$('niagaBuilder').classList.toggle('hidden',k!=='Niaga');$('houseBuilder').classList.toggle('hidden',k!=='Rumah');$('priceHistoryPanel').classList.toggle('hidden',k!=='Niaga');fillCats();render()}
+function fillCats(){const target=kind==='Niaga'?'category':'houseCategory';$(target).innerHTML=cats[kind].map(x=>`<option>${esc(x)}</option>`).join('');if(kind==='Niaga')renderItemPicker()}
+function getLastPrice(cat,name){return priceBook[keyFor(cat,name)]||null}
+function getCategoryItems(cat){const base=(catalogue[cat]||[]).map(([name,price,unit])=>({name,unit,price}));const extra=(customItems[cat]||[]).map(x=>({...x,custom:true}));return [...base,...extra]}
+function showForm(){ $('entryPanel').classList.remove('hidden'); $('ocrPanel').classList.add('hidden'); $('date').value=today();$('receipt').value='';receiptData='';$('receiptPreview').classList.add('hidden');$('formTitle').textContent='Rekod belanja '+kind;selectedItems=[];if(kind==='Niaga')renderItemPicker();else{$('houseAmount').value='';$('houseDescription').value=''}window.scrollTo({top:300,behavior:'smooth'})}
+function renderItemPicker(){const cat=$('category').value||cats.Niaga[0];$('gasBuilder').classList.toggle('hidden',cat!=='Gas & Alatan');$('customItemBuilder').classList.toggle('hidden',cat==='Gas & Alatan');const list=$('itemPicker');if(cat==='Gas & Alatan'){list.innerHTML='<p class="note">Pilih Gas, Alatan atau Lain-lain. Taip nama barang dan tambah ke senarai.</p>';renderSelected();return}
+ const items=getCategoryItems(cat);list.innerHTML=items.map((it,i)=>{const k=keyFor(cat,it.name),saved=getLastPrice(cat,it.name),last=saved?saved.lastPrice:(it.price??'');const checked=selectedItems.some(x=>x.key===k);return `<div class="pick-row" data-pick="${i}"><div class="pick-head"><input type="checkbox" data-select="${i}" ${checked?'checked':''}><div style="flex:1"><div>${esc(it.name)}</div><div class="price-note">${last!==''?'Harga terakhir: '+money(last):'Belum ada harga — isi bila sudah tahu'}</div></div></div><div class="pick-fields ${checked?'':'hidden'}" data-fields="${i}"><div><label>Kuantiti</label><input type="number" min="0.01" step="0.01" data-qty="${i}" value="${selectedItems.find(x=>x.key===k)?.qty??1}"></div><div><label>Unit</label><input type="text" data-unit="${i}" value="${esc(selectedItems.find(x=>x.key===k)?.unit??saved?.unit??it.unit)}"></div><div><label>Harga seunit (RM)</label><input type="number" min="0" step="0.01" data-price="${i}" placeholder="Harga" value="${selectedItems.find(x=>x.key===k)?.price??last}"></div><div class="full note" data-line-total="${i}">Jumlah: ${money((Number(selectedItems.find(x=>x.key===k)?.qty??1)||0)*(Number(selectedItems.find(x=>x.key===k)?.price??last)||0))}</div></div></div>`}).join('')||'<div class="empty">Belum ada barang dalam kategori ini.</div>';
+ list.querySelectorAll('[data-select]').forEach(cb=>cb.onchange=()=>{const i=Number(cb.dataset.select),it=items[i],k=keyFor(cat,it.name);if(cb.checked){const saved=getLastPrice(cat,it.name);selectedItems.push({key:k,name:it.name,category:cat,qty:1,unit:saved?.unit||it.unit,price:saved?.lastPrice??it.price??'',subtype:''})}else selectedItems=selectedItems.filter(x=>x.key!==k);renderItemPicker()});
+ list.querySelectorAll('input[data-qty],input[data-unit],input[data-price]').forEach(input=>input.oninput=()=>{const i=Number(input.dataset.qty??input.dataset.unit??input.dataset.price),it=items[i],k=keyFor(cat,it.name),entry=selectedItems.find(x=>x.key===k);if(!entry)return;if(input.dataset.qty!==undefined)entry.qty=Number(input.value);if(input.dataset.unit!==undefined)entry.unit=input.value;if(input.dataset.price!==undefined)entry.price=input.value===''?'':Number(input.value);const total=document.querySelector(`[data-line-total="${i}"]`);if(total)total.textContent='Jumlah: '+money((Number(entry.qty)||0)*(Number(entry.price)||0));updateTotal()});renderSelected();}
+function renderSelected(){const total=selectedItems.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);$('liveTotal').textContent=money(total);$('selectedItemsList').innerHTML=selectedItems.length?'<strong>Barang dipilih (semua kategori)</strong>'+selectedItems.map((x,i)=>`<div class="item"><div><strong>${esc(x.subtype?x.subtype+' • ':'')}${esc(x.name)}</strong><div class="muted">${esc(x.category)} • ${x.qty} ${esc(x.unit)} × ${x.price===''?'Harga belum diisi':money(x.price)}</div></div><button type="button" class="delete" data-remove-item="${i}">Buang</button></div>`).join(''):'<div class="empty">Belum pilih barang lagi.</div>';document.querySelectorAll('[data-remove-item]').forEach(b=>b.onclick=()=>{selectedItems.splice(Number(b.dataset.removeItem),1);renderItemPicker()})}
+function updateTotal(){renderSelected()}
+$('category').onchange=()=>renderItemPicker();
+$('addCustomItem').onclick=()=>{const cat=$('category').value,name=$('customItemName').value.trim();if(!name)return alert('Isi nama barang dahulu.');if(cat==='Gas & Alatan')return;const unit=$('customItemUnit').value.trim()||'unit',price=$('customItemPrice').value===''?'':Number($('customItemPrice').value),qty=Number($('customItemQty').value)||1;customItems[cat]=customItems[cat]||[];if(getCategoryItems(cat).some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert('Barang ini sudah ada dalam senarai.');customItems[cat].push({name,unit,price:price===''?null:price});savePriceStores();$('customItemName').value='';renderItemPicker();const added=getCategoryItems(cat).findIndex(x=>x.name===name);const cb=document.querySelector(`[data-select="${added}"]`);if(cb){cb.checked=true;cb.dispatchEvent(new Event('change'))}const entry=selectedItems.find(x=>x.name===name);if(entry){entry.qty=qty;entry.price=price;renderItemPicker()}};
+$('gasName').onblur=()=>{const n=$('gasName').value.trim(),sub=$('gasType').value;if(!n)return;const saved=getLastPrice('Gas & Alatan',sub+' • '+n);if(saved&&$('gasPrice').value==='')$('gasPrice').value=saved.lastPrice};
+$('addGasItem').onclick=()=>{const name=$('gasName').value.trim(),qty=Number($('gasQty').value)||1,unit=$('gasUnit').value.trim()||'unit',price=$('gasPrice').value===''?'':Number($('gasPrice').value),subtype=$('gasType').value;if(!name)return alert('Isi nama barang dahulu.');const cat='Gas & Alatan',k=keyFor(cat,subtype+' • '+name);selectedItems.push({key:k,name,category:cat,qty,unit,price,subtype});$('gasName').value='';$('gasPrice').value='';renderSelected()};
+function render(){const month=today().slice(0,7),mine=expenses.filter(e=>e.kind===kind);$('monthTotal').textContent=money(mine.filter(e=>e.date.startsWith(month)).reduce((s,e)=>s+Number(e.amount||0),0));$('allTotal').textContent=money(expenses.reduce((s,e)=>s+Number(e.amount||0),0));const months=[...new Set(mine.map(e=>e.date.slice(0,7)))].sort().reverse(),selected=$('monthFilter').value;$('monthFilter').innerHTML='<option value="all">Semua bulan</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');$('monthFilter').value=months.includes(selected)?selected:'all';const rows=mine.filter(e=>$('monthFilter').value==='all'||e.date.startsWith($('monthFilter').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="item"><div style="min-width:0"><strong>${esc(e.description)}</strong><div class="muted">${e.date} • ${esc(e.category)} • ${esc(e.method)}</div>${e.items?.length?`<details class="history-box"><summary>Lihat ${e.items.length} barang</summary>${e.items.map(x=>`<div class="muted">${esc(x.name)} — ${x.qty} ${esc(x.unit)} × ${money(x.price)} = ${money(x.qty*x.price)}</div>`).join('')}</details>`:''}<div style="margin-top:5px"><span class="pill">${e.receipt?'Ada resit':'Manual'}</span></div>${e.receipt?`<button class="secondary" onclick="viewReceipt(${e.id})" style="padding:6px 8px;font-size:12px;margin-top:7px">Lihat resit</button>`:''}<button class="delete" onclick="delExpense(${e.id})">Padam</button></div><div class="amount">${money(e.amount)}</div></div>`).join(''):'<div class="empty">Belum ada rekod untuk bahagian ini.</div>';renderPriceHistory()}
+function renderPriceHistory(){const rows=[];for(const [key,v] of Object.entries(priceBook)){const parts=key.split('::'),hist=(v.history||[]);for(let i=1;i<hist.length;i++){const prev=hist[i-1],now=hist[i];if(Number(prev.price)!==Number(now.price))rows.push({name:parts.slice(1).join('::'),date:now.date,old:prev.price,new:now.price,category:parts[0]})}}rows.sort((a,b)=>b.date.localeCompare(a.date));$('priceHistoryList').innerHTML=rows.length?rows.slice(0,30).map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.category)} • ${x.date}</div><div class="muted">${money(x.old)} → ${money(x.new)}</div></div><b class="${x.new>x.old?'price-up':'price-down'}">${x.new>x.old?'↑ Naik':'↓ Turun'} ${money(Math.abs(x.new-x.old))}</b></div>`).join(''):'<div class="empty">Belum ada perubahan harga direkodkan.</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.delExpense=id=>{if(confirm('Padam rekod ini?')){expenses=expenses.filter(e=>e.id!==id);save()}};
 window.viewReceipt=id=>{const e=expenses.find(x=>x.id===id);if(e?.receipt){const w=window.open();if(w){w.document.write(`<img src="${e.receipt}" style="max-width:100%">`);w.document.close()}}};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
-$('manualBtn').onclick=showForm;
-$('cancelBtn').onclick=()=>$('entryPanel').classList.add('hidden');
-$('monthFilter').onchange=render;
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));$('manualBtn').onclick=showForm;$('cancelBtn').onclick=()=>$('entryPanel').classList.add('hidden');$('monthFilter').onchange=render;
 $('receipt').onchange=async e=>{const f=e.target.files[0];if(!f)return;receiptData=await toData(f);$('receiptPreview').src=receiptData;$('receiptPreview').classList.remove('hidden')};
 function toData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
-$('expenseForm').onsubmit=e=>{e.preventDefault();expenses.push({id:Date.now(),kind,date:$('date').value,amount:Number($('amount').value),description:$('description').value.trim(),category:$('category').value,method:$('method').value,receipt:receiptData});save();$('entryPanel').classList.add('hidden');};
-$('scanBtn').onclick=()=>{$('ocrPanel').classList.remove('hidden');$('entryPanel').classList.add('hidden');window.scrollTo({top:500,behavior:'smooth'})};
-$('closeOcrBtn').onclick=()=>$('ocrPanel').classList.add('hidden');
+$('expenseForm').onsubmit=e=>{e.preventDefault();let record;if(kind==='Niaga'){if(!selectedItems.length)return alert('Tanda sekurang-kurangnya satu barang dahulu.');if(selectedItems.some(x=>x.price===''||!Number.isFinite(Number(x.price))||Number(x.price)<0||!Number.isFinite(Number(x.qty))||Number(x.qty)<=0||!String(x.unit||'').trim()))return alert('Semak harga, kuantiti dan unit bagi semua barang yang dipilih sebelum simpan.');const date=$('date').value,category=$('category').value,items=selectedItems.map(x=>({...x,qty:Number(x.qty),price:Number(x.price)}));const amount=items.reduce((s,x)=>s+x.qty*x.price,0);const changes=[];for(const x of items){const key=x.key,old=priceBook[key]?.lastPrice;if(old!==undefined&&Number(old)!==Number(x.price))changes.push({name:x.name,old:Number(old),now:Number(x.price),direction:Number(x.price)>Number(old)?'naik':'turun'});const state=priceBook[key]||{history:[]};state.history=state.history||[];state.history.push({date,price:Number(x.price),source:'Pembelian'});state.lastPrice=Number(x.price);state.unit=x.unit;priceBook[key]=state}savePriceStores();record={id:Date.now(),kind,date,amount,description:items.map(x=>x.name).join(', '),category:[...new Set(items.map(x=>x.category))].join(' • '),method:$('method').value,receipt:receiptData,items};expenses.push(record);save();if(changes.length)alert('Harga berubah:\n'+changes.map(x=>`${x.name}: ${money(x.old)} → ${money(x.now)} (${x.direction})`).join('\n'));}else{const amount=Number($('houseAmount').value),description=$('houseDescription').value.trim();if(!amount||!description)return alert('Isi jumlah dan butiran belanja.');expenses.push({id:Date.now(),kind,date:$('date').value,amount,description,category:$('houseCategory').value,method:$('method').value,receipt:receiptData});save()}selectedItems=[];$('entryPanel').classList.add('hidden')};
+$('scanBtn').onclick=()=>{$('ocrPanel').classList.remove('hidden');$('entryPanel').classList.add('hidden');window.scrollTo({top:500,behavior:'smooth'})};$('closeOcrBtn').onclick=()=>$('ocrPanel').classList.add('hidden');
 $('ocrFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;ocrImage=await toData(f);$('ocrPreview').src=ocrImage;$('ocrPreview').classList.remove('hidden');$('ocrText').value=''};
 $('readBtn').onclick=async()=>{const f=$('ocrFile').files[0];if(!f)return alert('Pilih gambar resit dahulu.');if(!window.Tesseract)return alert('Modul OCR belum dapat dimuatkan. Cuba semula bila ada internet.');$('readBtn').disabled=true;$('ocrStatus').textContent='Sedang membaca resit...';try{const result=await Tesseract.recognize(f,'eng+msa');$('ocrText').value=result.data.text;$('ocrStatus').textContent='Dah siap. Semak bacaan—OCR mungkin tersalah baca angka.'}catch(err){$('ocrStatus').textContent='Tak berjaya membaca resit. Cuba gambar lebih jelas.'}finally{$('readBtn').disabled=false}};
-$('useOcrBtn').onclick=()=>{showForm();$('receiptPreview').src=ocrImage;$('receiptPreview').classList.toggle('hidden',!ocrImage);receiptData=ocrImage;const t=$('ocrText').value;const amounts=(t.match(/(?:RM|MYR)?\s*\d{1,5}[.,]\d{2}/gi)||[]).map(x=>Number(x.replace(/[^0-9.,]/g,'').replace(',','.'))).filter(x=>x>0);if(amounts.length)$('amount').value=Math.max(...amounts).toFixed(2);$('description').value='Belanja (semak daripada resit)';$('ocrPanel').classList.add('hidden')};
-fillCats();$('date').value=today();render();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+$('useOcrBtn').onclick=()=>{showForm();$('receiptPreview').src=ocrImage;$('receiptPreview').classList.toggle('hidden',!ocrImage);receiptData=ocrImage;const t=$('ocrText').value;const amounts=(t.match(/(?:RM|MYR)?\s*\d{1,5}[.,]\d{2}/gi)||[]).map(x=>Number(x.replace(/[^0-9.,]/g,'').replace(',','.'))).filter(x=>x>0);if(kind==='Rumah'){if(amounts.length)$('houseAmount').value=Math.max(...amounts).toFixed(2);$('houseDescription').value='Belanja (semak daripada resit)'}else{alert('Resit dibaca. Pilih barang yang dibeli dan semak harga/kuantiti sebelum simpan.')}$('ocrPanel').classList.add('hidden')};
+fillCats();$('date').value=today();render();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
