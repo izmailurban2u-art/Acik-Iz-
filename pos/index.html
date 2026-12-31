@@ -17,7 +17,18 @@
 <div class="panel"><h2>Perkara penting</h2><ul><li>Bahan sama boleh diasingkan ikut kegunaan, contohnya Kicap Gajah – Goreng Kuetiau dan Kicap Gajah – Bancuhan Kicap.</li><li>Setiap pembelian disimpan sebagai batch berasingan bersama pembekal dan harga.</li><li>Recipe boleh guna bahan mentah atau hasil bancuhan/portion yang telah disediakan.</li><li>Kos sebenar hanya dianggap tepat selepas kuantiti, hasil batch dan baki fizikal disahkan.</li></ul></div>
 </section>
 <section id="sales" class="page"><h1>Jualan POS</h1>
-<div class="cols"><div class="panel"><h2>Menu untuk dijual</h2><form id="saleForm"><label>Menu</label><select id="saleRecipe" required></select><label>Kuantiti</label><input id="saleQty" type="number" min="1" step="1" value="1" required><button class="primary">Rekod jualan</button></form></div><div class="panel"><h2>Jualan hari ini</h2><div id="todaySales"></div></div></div>
+<div class="panel" id="orderEntryPanel"><h2>Pilih saluran pesanan</h2>
+<div class="channel-grid">
+<button type="button" class="channel active" data-channel="Kaunter">Kaunter</button>
+<button type="button" class="channel" data-channel="GrabFood">GrabFood</button>
+<button type="button" class="channel" data-channel="Foodpanda">Foodpanda</button>
+<button type="button" class="channel" data-channel="ShopeeFood">ShopeeFood</button>
+<button type="button" class="channel foc" data-channel="Kuetiau FOC Rider">Kuetiau FOC Rider</button>
+</div><div id="autoPayment" class="notice">Kaunter: pilih cara bayaran semasa checkout.</div></div>
+<div class="cols"><div class="panel"><h2>Kategori menu</h2><div id="posCategories" class="pos-categories"></div><h2 style="margin-top:16px">Menu</h2><div id="posMenu" class="pos-menu"></div></div>
+<div class="panel"><h2>Troli pesanan</h2><div id="posCart"></div><div id="counterPayment"><label>Cara bayaran</label><select id="posPayment"><option>Tunai</option><option>QR / DuitNow</option><option>Kad</option><option>Transfer</option><option>Lain-lain</option></select></div>
+<button type="button" class="primary" id="submitPosOrder" style="width:100%;margin-top:12px">Simpan jualan</button><p class="note">Platform ditanda sebagai bayaran melalui platform secara automatik. Settlement direkod untuk semakan.</p></div></div>
+<div class="hidden"><form id="saleForm"><label>Menu</label><select id="saleRecipe" required></select><label>Kuantiti</label><input id="saleQty" type="number" min="1" step="1" value="1" required><button class="primary">Rekod jualan</button></form></div><div class="panel"><h2>Jualan hari ini</h2><div id="todaySales"></div></div>
 </section>
 <section id="recipes" class="page"><h1>Recipe</h1>
 <div class="panel"><h2>Tambah Recipe</h2><form id="recipeForm">
@@ -44,5 +55,5 @@
 <div class="panel"><h2>Nota ketepatan</h2><p>Anggaran penggunaan daripada recipe akan dipisahkan daripada kiraan fizikal. Selepas Boss kira baki sebenar, rekod pelarasan supaya kadar hasil batch menjadi semakin tepat.</p></div>
 </section>
 </main><footer>Acik Iz • Dari kuali turun ke hati</footer>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="order-entry.js"></script>
 </body></html>
