@@ -17,3 +17,6 @@ Rekod belanja Niaga dan Rumah.
 - Gambar resit dan OCR dikekalkan.
 - Data disimpan pada browser/peranti ini sahaja (localStorage); belum ada cloud sync atau backup automatik.
 - Jangan clear data browser sebelum membuat backup.
+
+## POS
+- Modul POS percubaan telah dikeluarkan daripada PWA Belanja Niaga. Semua jualan direkodkan melalui POS Kedai dalam PWA Acik Iz Kedai.
