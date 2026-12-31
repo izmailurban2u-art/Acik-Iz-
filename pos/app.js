@@ -19,7 +19,7 @@ function recordOrder(order){
  const orderId='POS-'+Date.now().toString().slice(-8),lines=order.lines||[];
  if(!lines.length)throw new Error('Troli kosong.');
  let ingredients=[],preps=[],pending=[];
- for(const line of lines){if(line.isFOC)continue;const r=state.recipes.find(x=>x.type==='menu'&&(x.name===line.recipeName||x.name===line.name));if(!r){pending.push(line.name);continue;}const u=expandUsage(r,line.qty||1);ingredients.push(...u.ingredients);preps.push(...u.preps);}
+ for(const line of lines){const r=state.recipes.find(x=>x.type==='menu'&&(x.name===line.recipeName||x.name===line.name));if(!r){pending.push(line.name);continue;}const u=expandUsage(r,line.qty||1);ingredients.push(...u.ingredients);preps.push(...u.preps);}
  let ingredientAllocations=[],prepAllocations=[],costTotal=null;
  if(!pending.length){ingredientAllocations=allocateIngredientBatches(ingredients);prepAllocations=allocatePreparedBatches(preps);if(!ingredientAllocations||!prepAllocations)throw new Error('Stok bahan atau bancuhan tidak mencukupi.');costTotal=ingredientAllocations.reduce((n,x)=>n+x.cost,0)+prepAllocations.reduce((n,x)=>n+x.cost,0);}
  state.sales.push({id:crypto.randomUUID(),orderId,name:orderId,recipeId:null,qty:lines.reduce((n,x)=>n+(x.qty||1),0),total:order.total,costTotal,date:today(),time:new Date().toLocaleTimeString('ms-MY'),channel:order.channel,paymentMethod:order.paymentMethod,settlementStatus:order.settlementStatus,orderLines:lines,usage:ingredients,prepUsage:preps,ingredientAllocations,prepAllocations,costPending:pending.length>0,pendingRecipes:pending});
