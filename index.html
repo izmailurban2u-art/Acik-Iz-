@@ -200,7 +200,7 @@ const catalogue={
   ['Roti Sedap bun kosong mega (6pcs)',3.70,'pek'],['Patty Daging Salim 350g (5)',5.80,'pek'],['Patty ayam Salim 350g (5)',5.20,'pek'],['Enborg Cheese (+-84pcs)',34.49,'pek'],['Esberg Pineapple Slice (10pcs)',5.90,'pek'],['Ali Shan Pineapple Slice (10pcs)',6.40,'pek'],['Lee n Perrin',14.65,'botol']
  ],
  'Bahan Manpuku':[
-  ['Inti sari John pendek (10)',5.90,'pek'],['Salim Daging kisar',20.99,'pek'],['Salim Ayam kisar',17.99,'pek']
+  ['Inti sari John pendek (10)',5.90,'pek'],['Salim Daging kisar',20.99,'pek'],['Salim Ayam kisar',17.99,'pek'],['Salad',null,'pek']
  ],
  'Bahan Sos':[
   ['Kimball Cheese Sos',null,'botol'],['Cheese Sos Cap Jagung (1kg)',12.50,'pek'],['Eva Madu (1kg)',17.59,'pek'],['Kimball bbq sauce (1kg)',8.65,'pek'],['Swiss bear Mustard (500g)',10.50,'botol'],['Tortilla Chips (2kg)',42,'pek'],['Cili sos Longson (3kg)',19.50,'botol'],['Margerine puteri (1kg)',6.55,'pek']
@@ -277,7 +277,7 @@ function stockKey(item){return keyFor(item.category,item.name)}
 
 const customItems=JSON.parse(localStorage.getItem('acikIzCustomItems')||'{}');
 let selectedItems=[];
-const sharedNames=new Set(['udang','kerang','kucai','cili hijau','cili padi']);
+const sharedNames=new Set(['udang','kerang','kucai','cili hijau','cili padi','salad']);
 function keyFor(category,name){const n=String(name).toLowerCase().trim();return (sharedNames.has(n)?'Shared':category)+'::'+n}
 function migrateSharedRecords(){
  for(const name of sharedNames){
