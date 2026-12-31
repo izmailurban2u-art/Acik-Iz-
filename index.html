@@ -326,4 +326,5 @@ fillCats();$('date').value=today();render();if('serviceWorker' in navigator&&loc
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./cloud.js?v=2"></script>
+<script>try{const p=JSON.parse(localStorage.getItem("acikIzPriceBook")||"{}");for(const v of Object.values(p))if(v&&Array.isArray(v.history))v.history=[];localStorage.setItem("acikIzPriceBook",JSON.stringify(p));}catch(e){console.warn("Price history cleanup",e)}</script>
 </body></html>
