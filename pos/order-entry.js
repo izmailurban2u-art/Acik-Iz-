@@ -1,0 +1,23 @@
+/* POS order entry mirrors the customer-facing Order PWA menu. */
+(()=>{
+const categories=[
+{name:'Char Kuetiau Banjir',items:[['Char Kosong-Kosong',6.5],['Char Budget',7.5,'choice',['Udang','Kerang']],['Char Banjir',9],['Char Banjir Kilat',10],['Char Budget Cunn',13.5],['Char Gempa',17]]},
+{name:'Char Kuetiau Goreng',items:[['Char Kemarau',11],['Char Konflik',10.5],['Char KeBenaran',10.5]]},
+{name:'Menu Santai',items:[['Tora-Tora Single Set',10,'choice',['Ayam','Daging']],['Tora-Tora Double Set',15,'choice',['Ayam','Daging']],['Manpuku Set',8,'choice',['Daging Black Pepper','Ayam Cayenne']],['Pipi Zola Chicken Roll (Mesra Kanak2)',6],['Papa Zola Spicy Sardine Roll',7],['Nachos',5.5]]},
+{name:'Add Onn',items:[['Udang Spicy',8.5],['Telur Mata',1.8],['Telur Dadar',2.2],['Udang Extra',6],['Kerang Extra',2.5],['Kuetiau Extra',1]]},
+{name:'Special Edition Menu',items:[['Kiwami Saigo',22,'choice',['Kiwami Banjir','Kiwami Goreng']]]}
+];
+let channel='Kaunter',category=categories[0].name,cart=[];
+const $=id=>document.getElementById(id),fmt=n=>'RM'+Number(n||0).toFixed(2);
+function drawCategories(){$('posCategories').innerHTML=categories.map(c=>'<button class="pos-category '+(c.name===category?'active':'')+'" data-cat="'+c.name+'">'+c.name+'</button>').join('');$('posCategories').querySelectorAll('button').forEach(b=>b.onclick=()=>{category=b.dataset.cat;drawCategories();drawMenu()})}
+function drawMenu(){const c=categories.find(x=>x.name===category);$('posMenu').innerHTML=c.items.map((it,i)=>'<button data-item="'+i+'">'+it[0]+'<small>'+fmt(it[1])+'</small></button>').join('');$('posMenu').querySelectorAll('button').forEach(b=>b.onclick=()=>addItem(c.items[Number(b.dataset.item)]))}
+function addItem(it){const name=it[0],price=it[1],choices=it[3];let choice='';if(choices){choice=prompt('Pilih: '+choices.join(' / '));if(!choices.includes(choice))return;}cart.push({name:name,recipeName:name,choice:choice,qty:1,unitPrice:price,isFOC:false});drawCart()}
+function drawCart(){if(channel==='Kuetiau FOC Rider'&&cart.length===0)cart=[{name:'Kuetiau Rider (FOC)',recipeName:'Kuetiau Rider (FOC)',qty:1,unitPrice:0,isFOC:true}];if(channel!=='Kuetiau FOC Rider')cart=cart.filter(x=>!x.isFOC);
+$('posCart').innerHTML=cart.length?cart.map((x,i)=>'<div class="pos-cart-line"><div><b>'+x.name+(x.choice?' — '+x.choice:'')+'</b><div class="muted">'+fmt(x.unitPrice)+' × '+x.qty+'</div></div><div><b>'+fmt(x.unitPrice*x.qty)+'</b><div><button data-remove="'+i+'">Buang</button> <button data-minus="'+i+'">−</button> <button data-plus="'+i+'">+</button></div></div></div>').join(''):'<p class="muted">Troli kosong. Pilih menu.</p>';
+$('posCart').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);drawCart()});$('posCart').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{cart[+b.dataset.plus].qty++;drawCart()});$('posCart').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{let i=+b.dataset.minus;cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1);drawCart()});
+$('posCart').insertAdjacentHTML('beforeend','<div class="pos-total"><span>Jumlah</span><span>'+fmt(cart.reduce((n,x)=>n+x.unitPrice*x.qty,0))+'</span></div>')}
+function setChannel(value){channel=value;document.querySelectorAll('[data-channel]').forEach(b=>b.classList.toggle('active',b.dataset.channel===channel));const platform=['GrabFood','Foodpanda','ShopeeFood'].includes(channel),foc=channel==='Kuetiau FOC Rider';$('counterPayment').classList.toggle('hidden',platform||foc);$('autoPayment').textContent=platform?channel+': bayaran pelanggan melalui platform secara automatik. Settlement belum disemak.':foc?'Kuetiau FOC Rider: FOC RM0.00, tiada bayaran pelanggan.':'Kaunter: pilih cara bayaran semasa checkout.';cart=[];drawCart()}
+document.querySelectorAll('[data-channel]').forEach(b=>b.onclick=()=>setChannel(b.dataset.channel));
+$('submitPosOrder').onclick=()=>{if(!cart.length)return alert('Troli masih kosong.');const total=cart.reduce((n,x)=>n+x.unitPrice*x.qty,0),platform=['GrabFood','Foodpanda','ShopeeFood'].includes(channel),foc=channel==='Kuetiau FOC Rider';try{const r=window.POS.recordOrder({channel:channel,paymentMethod:platform?'Bayaran melalui '+channel:foc?'FOC Rider':$('posPayment').value,settlementStatus:platform?'Belum disemak':foc?'FOC':'Selesai',total:total,lines:cart.map(x=>({...x}))});alert('Jualan disimpan: '+r.orderId+(r.costPending?'\nKos belum lengkap: '+r.pending.join(', '):'\nKos berjaya dikira.'));cart=[];drawCart()}catch(e){alert(e.message)}};
+drawCategories();drawMenu();drawCart();
+})();
