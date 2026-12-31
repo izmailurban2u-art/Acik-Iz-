@@ -144,9 +144,13 @@ button:disabled{opacity:.55}
   </section>
 
   <section class="panel" id="stockPanel">
-    <h2>📦 Stok semasa</h2>
-    <p class="note">Stok bertambah automatik apabila pembelian disimpan. Bilangan pek ditukar kepada unit sebenar jika kandungan pek diketahui.</p>
+    <h2>📦 Stok semasa & kiraan fizikal</h2>
+    <p class="note">Semua barang dipaparkan. Tekan "Kemas kini baki" selepas audit untuk masukkan kuantiti sebenar yang tinggal.</p>
     <div id="stockList" class="list"><div class="empty">Belum ada stok direkodkan.</div></div>
+  </section>
+  <section class="panel" id="frequencyPanel">
+    <h2>🗓️ Kekerapan pembelian</h2>
+    <div id="frequencyList" class="list"><div class="empty">Rekod pembelian dahulu untuk lihat kekerapan.</div></div>
   </section>
   <section class="panel" id="priceHistoryPanel">
     <h2>📈 Sejarah perubahan harga</h2>
@@ -168,33 +172,48 @@ const $=id=>document.getElementById(id);
 let kind='Niaga', receiptData='', ocrImage='';
 let expenses=JSON.parse(localStorage.getItem('acikIzExpenses')||'[]');
 const cats={
- Niaga:['Bahan Kuetiau','Bahan Burger','Bahan Roti Manpuku','Bahan Cili Jeruk','Bahan Sambal','Bahan Asas Menu Santai','Bahan Papa','Bahan Pipi','Bahan Rempah','Bahan Harian','Bahan Umum','Gas & Alatan'],
+ Niaga:['Barang Kuetiau','Barang Kicap','Cili Jeruk','Sambal','Lain-lain','Bahan Burger','Bahan Manpuku','Bahan Sos','Bahan 3 Menu','Bahan Rempah','Bahan Roll','Barang Tapau & Others','Gas Masak'],
  Rumah:['Barang dapur','Bil rumah','Anak-anak','Kenderaan','Kesihatan','Keperluan rumah','Lain-lain']
 };
 const catalogue={
- 'Bahan Kuetiau':[
-  ['Kuetiau 1kg',3.30,'kg'],['Udang',null,'kg'],['Kerang',null,'kg'],['Taugeh',1.80,'kg'],['Kucai',null,'ikat'],['Sotong Frozen',null,'kg'],
-  ['Kicap Cair Eagle',6.90,'botol'],['Kicap sotong',2.90,'botol'],['Kicap gajah',11.65,'botol'],['Aji anazri 1kg',9.70,'pek']
+ 'Barang Kuetiau':[
+  ['Kuetiau 1kg',3.30,'pek'],['Udang',null,'kg'],['Kerang',null,'kg'],['Taugeh (1pack)',1.80,'pek'],['Kucai',null,'kg'],['Sotong Frozen (2kg)',20.99,'pek']
+ ],
+ 'Barang Kicap':[
+  ['Kicap Cair Eagle (3kg)',6.90,'botol'],['Kicap sotong (880g)',2.90,'botol'],['Kicap gajah',10.99,'botol'],['Aji anazri (1kg)',9.70,'pek']
+ ],
+ 'Cili Jeruk':[
+  ['Cili hijau',null,'kg'],['Cili padi',null,'kg'],['Cuka (2.4kg)',5.80,'botol']
+ ],
+ 'Sambal':[
+  ['Cili kering (1kg)',17.90,'pek'],['Belacan (1pcs)',2.50,'pcs']
+ ],
+ 'Lain-lain':[
+  ['Minyak masak (1kg)',2.50,'pek'],['Gula (1kg)',2.85,'pek'],['Tepung Pedas Kentucky (1kg)',null,'pek']
  ],
  'Bahan Burger':[
-  ['Roti Sedap bun kosong mega',3.70,'pek'],['Patty Daging Salim 350g (5)',5.80,'pek'],['Patty ayam Salim 350g (5)',5.20,'pek'],['Cheese',null,'pek'],['Esberg Pineapple Slice (10pcs)',5.90,'pek'],['Lee n Perrin',14.65,'botol']
+  ['Roti Sedap bun kosong mega (6pcs)',3.70,'pek'],['Patty Daging Salim 350g (5)',5.80,'pek'],['Patty ayam Salim 350g (5)',5.20,'pek'],['Enborg Cheese (+-84pcs)',34.49,'pek'],['Esberg Pineapple Slice (10pcs)',5.90,'pek'],['Ali Shan Pineapple Slice (10pcs)',6.40,'pek'],['Lee n Perrin',14.65,'botol']
  ],
- 'Bahan Roti Manpuku':[
-  ['Inti sari John pendek (10)',5.90,'pek'],['Daging kisar',null,'kg'],['Ayam kisar',null,'kg']
+ 'Bahan Manpuku':[
+  ['Inti sari John pendek (10)',5.90,'pek'],['Salim Daging kisar',20.99,'pek'],['Salim Ayam kisar',17.99,'pek']
  ],
- 'Bahan Cili Jeruk':[['Cili hijau',null,'kg'],['Cili padi',null,'kg'],['Cuka',null,'botol']],
- 'Bahan Sambal':[['Cili kering 1kg',17.90,'pek'],['Belacan',2.50,'unit'],['Bawang putih',null,'kg']],
- 'Bahan Asas Menu Santai':[
-  ['Kimball Cheese Sos',null,'botol'],['Cheese Sos Cap Jagung',12.50,'botol'],['Madu',null,'botol'],['Kimball bbq sauce',9.80,'botol'],['Mustard',null,'botol'],['Tortilla Chips 2kg',42,'pek'],['Cili sos',null,'botol'],['Margerine puteri 1kg',6.55,'pek']
+ 'Bahan Sos':[
+  ['Kimball Cheese Sos',null,'botol'],['Cheese Sos Cap Jagung (1kg)',12.50,'pek'],['Eva Madu (1kg)',17.59,'pek'],['Kimball bbq sauce (1kg)',8.65,'pek'],['Swiss bear Mustard (500g)',10.50,'botol'],['Tortilla Chips (2kg)',42,'pek'],['Cili sos Longson (3kg)',19.50,'botol'],['Margerine puteri (1kg)',6.55,'pek']
  ],
- 'Bahan Papa':[['Roti Gardenia',4.30,'bungkus'],['Sardin marina',null,'tin']],
- 'Bahan Pipi':[['Roti Gardenia',4.30,'bungkus'],['Isi ayam',null,'kg'],['Mushroom',3.50,'pek'],['Cheese Slice',null,'pek']],
+ 'Bahan 3 Menu':[
+  ['Telur',null,'tray']
+ ],
  'Bahan Rempah':[
-  ['Sos seasoning Maggi',null,'botol'],['Black pepper',null,'pek'],['Cayenne',null,'pek'],['Cili flake',5.49,'pek'],['Bawang merah',null,'kg'],['Bawang holland',null,'kg'],['Bawang putih',null,'kg'],['Tumix',null,'pek'],['Mayo',null,'botol']
+  ['Sos seasoning Maggi (200ml)',null,'botol'],['Biji Lada Hitam',null,'pek'],['Serbuk Cayenne',null,'pek'],['Cili flake (1pck)',5.49,'pek'],['Bawang merah (1kg)',4.00,'pek'],['Bawang Holland (1kg)',3.50,'pek'],['Bawang putih',3.50,'kg'],['Tumix',null,'pek']
  ],
- 'Bahan Harian':[['Telur',null,'tray'],['Minyak masak',2.50,'pek'],['Gula 1kg',2.85,'pek'],['Tepung Bistari',null,'pek']],
- 'Bahan Umum':[
-  ['Tissue',7,'pek'],['Kertas Balut Burger',null,'pek'],['Kertas Balut John',null,'pek'],['Bekas Tapau',null,'pek'],['Bekas Nachos (50pcs)',null,'pek'],['Bekas Burger (50pcs)',null,'pek'],['Kotak Papper L (50pcs)',null,'pek'],['Sauce Dish',null,'pek'],['ABBA ware 750 container (50pcs)',18.90,'pek'],['CB 20oz Container (50pcs)',5.60,'pek'],['Axion',6.30,'botol'],['Plastic',1.70,'pek']
+ 'Bahan Roll':[
+  ['Roti Gardenia',4.30,'bungkus'],['Sardin marina (1tin)',7.90,'tin'],['Isi ayam (2kg)',22.00,'pek'],['Mushroom (1tin)',3.50,'tin'],['Ancor Cheese Slice (12pcs)',null,'pek']
+ ],
+ 'Barang Tapau & Others':[
+  ['Tissue (6pck)',7.00,'pek'],['Kertas Balut Burger (+-100pcs)',5.80,'pek'],['Kertas Balut John Saiz B (+-100pcs)',7.20,'pek'],['Bekas Tapau Teka (50pcs)',18.90,'pek'],['Burger Box Nachos (50pcs)',11.90,'pek'],['Lunch box L (50pcs)',10.90,'pek'],['Brown Papper Tray (50pcs)',6.90,'pek'],['Sauce Dish (+-500pcs)',7.40,'pek'],['ABBA ware 750 container (50pcs)',18.90,'pek'],['CB 20oz Container (50pcs)',5.60,'pek'],['Axion',6.30,'botol'],['Plastic Merah Small',1.70,'pek'],['Plastic Putih Small',1.90,'pek'],['Plastic Merah Med',2.90,'pek'],['Plastic Kuning Med',2.10,'pek'],['Plastic Pink Med',2.80,'pek'],['Plastic Sampah Biru (10pcs)',1.80,'pek'],['Plastic Jeruk 3x5',3.90,'pek'],['Sudu Plastik (50pcs)',1.50,'pek'],['Garfu plastik (50pcs)',1.50,'pek']
+ ],
+ 'Gas Masak':[
+  ['Gas Masak 16kg',28.00,'tong']
  ]
 };
 const money=n=>'RM'+Number(n||0).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -202,29 +221,74 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const priceBook=JSON.parse(localStorage.getItem('acikIzPriceBook')||'{}');
 const stockBook=JSON.parse(localStorage.getItem('acikIzStockBook')||'{}');
 const packRules={
- 'Bahan Burger::Roti Sedap bun kosong mega':{perPack:6,stockUnit:'biji',purchaseUnit:'pek'},
+ 'Barang Kuetiau::Kuetiau 1kg':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Barang Kuetiau::Sotong Frozen (2kg)':{perPack:2,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Barang Kicap::Kicap Cair Eagle (3kg)':{perPack:3,stockUnit:'kg',purchaseUnit:'botol'},
+ 'Barang Kicap::Kicap sotong (880g)':{perPack:0.88,stockUnit:'kg',purchaseUnit:'botol'},
+ 'Barang Kicap::Aji anazri (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Cili Jeruk::Cuka (2.4kg)':{perPack:2.4,stockUnit:'kg',purchaseUnit:'botol'},
+ 'Sambal::Cili kering (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Lain-lain::Minyak masak (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Lain-lain::Gula (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Lain-lain::Tepung Pedas Kentucky (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Burger::Roti Sedap bun kosong mega (6pcs)':{perPack:6,stockUnit:'biji',purchaseUnit:'pek'},
  'Bahan Burger::Patty Daging Salim 350g (5)':{perPack:5,stockUnit:'keping',purchaseUnit:'pek'},
  'Bahan Burger::Patty ayam Salim 350g (5)':{perPack:5,stockUnit:'keping',purchaseUnit:'pek'},
+ 'Bahan Burger::Enborg Cheese (+-84pcs)':{perPack:84,stockUnit:'keping',purchaseUnit:'pek'},
  'Bahan Burger::Esberg Pineapple Slice (10pcs)':{perPack:10,stockUnit:'keping',purchaseUnit:'pek'},
- 'Bahan Roti Manpuku::Inti sari John pendek (10)':{perPack:10,stockUnit:'biji',purchaseUnit:'pek'},
- 'Bahan Sambal::Cili kering 1kg':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
- 'Bahan Asas Menu Santai::Tortilla Chips 2kg':{perPack:2,stockUnit:'kg',purchaseUnit:'pek'},
- 'Bahan Umum::Bekas Nachos (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
- 'Bahan Umum::Bekas Burger (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
- 'Bahan Umum::Kotak Papper L (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
- 'Bahan Umum::ABBA ware 750 container (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
- 'Bahan Umum::CB 20oz Container (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
- 'Bahan Harian::Telur':{perPack:30,stockUnit:'biji',purchaseUnit:'tray'}
+ 'Bahan Burger::Ali Shan Pineapple Slice (10pcs)':{perPack:10,stockUnit:'keping',purchaseUnit:'pek'},
+ 'Bahan Manpuku::Inti sari John pendek (10)':{perPack:10,stockUnit:'biji',purchaseUnit:'pek'},
+ 'Bahan Sos::Cheese Sos Cap Jagung (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Sos::Eva Madu (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Sos::Kimball bbq sauce (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Sos::Swiss bear Mustard (500g)':{perPack:0.5,stockUnit:'kg',purchaseUnit:'botol'},
+ 'Bahan Sos::Tortilla Chips (2kg)':{perPack:2,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Sos::Cili sos Longson (3kg)':{perPack:3,stockUnit:'kg',purchaseUnit:'botol'},
+ 'Bahan Sos::Margerine puteri (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Rempah::Sos seasoning Maggi (200ml)':{perPack:200,stockUnit:'ml',purchaseUnit:'botol'},
+ 'Bahan Rempah::Cili flake (1pck)':{perPack:1,stockUnit:'pek',purchaseUnit:'pek'},
+ 'Bahan Rempah::Bawang merah (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Rempah::Bawang Holland (1kg)':{perPack:1,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Roll::Isi ayam (2kg)':{perPack:2,stockUnit:'kg',purchaseUnit:'pek'},
+ 'Bahan Roll::Ancor Cheese Slice (12pcs)':{perPack:12,stockUnit:'keping',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Tissue (6pck)':{perPack:6,stockUnit:'pek',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Kertas Balut Burger (+-100pcs)':{perPack:100,stockUnit:'keping',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Kertas Balut John Saiz B (+-100pcs)':{perPack:100,stockUnit:'keping',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Bekas Tapau Teka (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Burger Box Nachos (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Lunch box L (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Brown Papper Tray (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Sauce Dish (+-500pcs)':{perPack:500,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::ABBA ware 750 container (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::CB 20oz Container (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Plastic Sampah Biru (10pcs)':{perPack:10,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Sudu Plastik (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Barang Tapau & Others::Garfu plastik (50pcs)':{perPack:50,stockUnit:'unit',purchaseUnit:'pek'},
+ 'Bahan 3 Menu::Telur':{perPack:30,stockUnit:'biji',purchaseUnit:'tray'},
+ 'Gas Masak::Gas Masak 16kg':{perPack:1,stockUnit:'tong',purchaseUnit:'tong'}
 };
 function saveStock(){localStorage.setItem('acikIzStockBook',JSON.stringify(stockBook))}
 function stockKey(item){return keyFor(item.category,item.name)}
 
 const customItems=JSON.parse(localStorage.getItem('acikIzCustomItems')||'{}');
 let selectedItems=[];
-function keyFor(category,name){return category+'::'+name.toLowerCase().trim()}
+const sharedNames=new Set(['udang','kerang','kucai','cili hijau','cili padi']);
+function keyFor(category,name){const n=String(name).toLowerCase().trim();return (sharedNames.has(n)?'Shared':category)+'::'+n}
+function migrateSharedRecords(){
+ for(const name of sharedNames){
+  const dest='Shared::'+name;
+  const priceKeys=Object.keys(priceBook).filter(k=>k.endsWith('::'+name));
+  if(priceKeys.length){const histories=priceKeys.flatMap(k=>priceBook[k]?.history||[]).sort((a,b)=>String(a.date).localeCompare(String(b.date)));const latest=histories[histories.length-1];const last=latest?.price??priceKeys.map(k=>priceBook[k]?.lastPrice).filter(v=>v!==undefined).slice(-1)[0];priceBook[dest]={unit:'kg',history:histories,lastPrice:last};priceKeys.forEach(k=>{if(k!==dest)delete priceBook[k]})}
+  const stockKeys=Object.keys(stockBook).filter(k=>k.endsWith('::'+name));
+  if(stockKeys.length){const qty=stockKeys.reduce((s,k)=>s+Number(stockBook[k]?.qty||0),0);stockBook[dest]={qty,unit:'kg',updatedAt:today()};stockKeys.forEach(k=>{if(k!==dest)delete stockBook[k]})}
+ }
+ savePriceStores();saveStock();
+}
+
 function savePriceStores(){localStorage.setItem('acikIzPriceBook',JSON.stringify(priceBook));localStorage.setItem('acikIzCustomItems',JSON.stringify(customItems))}
 function seedPrices(){for(const [cat,items] of Object.entries(catalogue)){for(const [name,price,unit] of items){if(price!==null){const key=keyFor(cat,name);if(!priceBook[key])priceBook[key]={lastPrice:price,unit,history:[{date:'2026-12-30',price,source:'Harga asal'}]}}}}savePriceStores()}
 seedPrices();
+migrateSharedRecords();
 function save(){localStorage.setItem('acikIzExpenses',JSON.stringify(expenses));render()}
 function setKind(k){kind=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.kind===k));$('sectionTitle').textContent='Belanja '+k;$('niagaBuilder').classList.toggle('hidden',k!=='Niaga');$('houseBuilder').classList.toggle('hidden',k!=='Rumah');$('priceHistoryPanel').classList.toggle('hidden',k!=='Niaga');fillCats();render()}
 function fillCats(){const target=kind==='Niaga'?'category':'houseCategory';$(target).innerHTML=cats[kind].map(x=>`<option>${esc(x)}</option>`).join('');if(kind==='Niaga')renderItemPicker()}
@@ -241,8 +305,11 @@ $('category').onchange=()=>renderItemPicker();
 $('addCustomItem').onclick=()=>{const cat=$('category').value,name=$('customItemName').value.trim();if(!name)return alert('Isi nama barang dahulu.');if(cat==='Gas & Alatan')return;const unit=$('customItemUnit').value.trim()||'unit',price=$('customItemPrice').value===''?'':Number($('customItemPrice').value),qty=Number($('customItemQty').value)||1;customItems[cat]=customItems[cat]||[];if(getCategoryItems(cat).some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert('Barang ini sudah ada dalam senarai.');customItems[cat].push({name,unit,price:price===''?null:price});savePriceStores();$('customItemName').value='';renderItemPicker();const added=getCategoryItems(cat).findIndex(x=>x.name===name);const cb=document.querySelector(`[data-select="${added}"]`);if(cb){cb.checked=true;cb.dispatchEvent(new Event('change'))}const entry=selectedItems.find(x=>x.name===name);if(entry){entry.qty=qty;entry.price=price;renderItemPicker()}};
 $('gasName').onblur=()=>{const n=$('gasName').value.trim(),sub=$('gasType').value;if(!n)return;const saved=getLastPrice('Gas & Alatan',sub+' • '+n);if(saved&&$('gasPrice').value==='')$('gasPrice').value=saved.lastPrice};
 $('addGasItem').onclick=()=>{const name=$('gasName').value.trim(),qty=Number($('gasQty').value)||1,unit=$('gasUnit').value.trim()||'unit',price=$('gasPrice').value===''?'':Number($('gasPrice').value),subtype=$('gasType').value;if(!name)return alert('Isi nama barang dahulu.');const cat='Gas & Alatan',k=keyFor(cat,subtype+' • '+name);selectedItems.push({key:k,name,category:cat,qty,unit,price,subtype});$('gasName').value='';$('gasPrice').value='';renderSelected()};
-function render(){const month=today().slice(0,7),mine=expenses.filter(e=>e.kind===kind);$('monthTotal').textContent=money(mine.filter(e=>e.date.startsWith(month)).reduce((s,e)=>s+Number(e.amount||0),0));$('allTotal').textContent=money(expenses.reduce((s,e)=>s+Number(e.amount||0),0));const months=[...new Set(mine.map(e=>e.date.slice(0,7)))].sort().reverse(),selected=$('monthFilter').value;$('monthFilter').innerHTML='<option value="all">Semua bulan</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');$('monthFilter').value=months.includes(selected)?selected:'all';const rows=mine.filter(e=>$('monthFilter').value==='all'||e.date.startsWith($('monthFilter').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="item"><div style="min-width:0"><strong>${esc(e.description)}</strong><div class="muted">${e.date} • ${esc(e.category)} • ${esc(e.method)}</div>${e.items?.length?`<details class="history-box"><summary>Lihat ${e.items.length} barang</summary>${e.items.map(x=>`<div class="muted">${esc(x.name)} — ${x.qty} ${esc(x.unit)} × ${money(x.price)} = ${money(x.qty*x.price)}</div>`).join('')}</details>`:''}<div style="margin-top:5px"><span class="pill">${e.receipt?'Ada resit':'Manual'}</span></div>${e.receipt?`<button class="secondary" onclick="viewReceipt(${e.id})" style="padding:6px 8px;font-size:12px;margin-top:7px">Lihat resit</button>`:''}<button class="delete" onclick="delExpense(${e.id})">Padam</button></div><div class="amount">${money(e.amount)}</div></div>`).join(''):'<div class="empty">Belum ada rekod untuk bahagian ini.</div>';renderPriceHistory();renderStock()}
-function renderStock(){const rows=Object.entries(stockBook).filter(([,v])=>Number(v.qty)>0).sort((a,b)=>a[0].localeCompare(b[0]));$('stockList').innerHTML=rows.length?rows.map(([k,v])=>{const p=k.split('::');return `<div class="item"><div><strong>${esc(p.slice(1).join('::'))}</strong><div class="muted">${esc(p[0])}</div></div><div class="amount">${Number(v.qty).toLocaleString('ms-MY',{maximumFractionDigits:2})} ${esc(v.unit)}</div></div>`}).join(''):'<div class="empty">Belum ada stok direkodkan. Simpan pembelian untuk mula kira stok.</div>'}
+function render(){const month=today().slice(0,7),mine=expenses.filter(e=>e.kind===kind);$('monthTotal').textContent=money(mine.filter(e=>e.date.startsWith(month)).reduce((s,e)=>s+Number(e.amount||0),0));$('allTotal').textContent=money(expenses.reduce((s,e)=>s+Number(e.amount||0),0));const months=[...new Set(mine.map(e=>e.date.slice(0,7)))].sort().reverse(),selected=$('monthFilter').value;$('monthFilter').innerHTML='<option value="all">Semua bulan</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');$('monthFilter').value=months.includes(selected)?selected:'all';const rows=mine.filter(e=>$('monthFilter').value==='all'||e.date.startsWith($('monthFilter').value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$('expenseList').innerHTML=rows.length?rows.map(e=>`<div class="item"><div style="min-width:0"><strong>${esc(e.description)}</strong><div class="muted">${e.date} • ${esc(e.category)} • ${esc(e.method)}</div>${e.items?.length?`<details class="history-box"><summary>Lihat ${e.items.length} barang</summary>${e.items.map(x=>`<div class="muted">${esc(x.name)} — ${x.qty} ${esc(x.unit)} × ${money(x.price)} = ${money(x.qty*x.price)}</div>`).join('')}</details>`:''}<div style="margin-top:5px"><span class="pill">${e.receipt?'Ada resit':'Manual'}</span></div>${e.receipt?`<button class="secondary" onclick="viewReceipt(${e.id})" style="padding:6px 8px;font-size:12px;margin-top:7px">Lihat resit</button>`:''}<button class="delete" onclick="delExpense(${e.id})">Padam</button></div><div class="amount">${money(e.amount)}</div></div>`).join(''):'<div class="empty">Belum ada rekod untuk bahagian ini.</div>';renderPriceHistory();renderStock();renderPurchaseFrequency()}
+function allCatalogueItems(){const rows=[];for(const [category,items] of Object.entries(catalogue)){for(const [name,price,unit] of items)rows.push({category,name,unit,price,key:keyFor(category,name)})}return [...new Map(rows.map(x=>[x.key,x])).values()]}
+function renderStock(){const rows=allCatalogueItems().sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));$('stockList').innerHTML=rows.map(x=>{const v=stockBook[x.key]||{qty:0,unit:packRules[x.category+'::'+x.name]?.stockUnit||x.unit};return `<div class="item"><div style="min-width:0"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.category)}</div><div class="muted">Baki fizikal: ${Number(v.qty||0).toLocaleString('ms-MY',{maximumFractionDigits:3})} ${esc(v.unit)}</div></div><button class="secondary" type="button" onclick="setStockCount('${encodeURIComponent(x.key)}','${encodeURIComponent(x.name)}','${encodeURIComponent(v.unit)}')" style="padding:8px;font-size:12px;white-space:nowrap">Kemas kini baki</button></div>`}).join('')}
+window.setStockCount=(encodedKey,encodedName,encodedUnit)=>{const key=decodeURIComponent(encodedKey),name=decodeURIComponent(encodedName),unit=decodeURIComponent(encodedUnit),current=Number(stockBook[key]?.qty||0);const raw=prompt('Masukkan baki sebenar '+name+' ('+unit+').',String(current));if(raw===null)return;const qty=Number(raw);if(!Number.isFinite(qty)||qty<0)return alert('Kuantiti tidak sah.');stockBook[key]={...(stockBook[key]||{}),qty,unit,countedAt:today()};saveStock();renderStock()};
+function renderPurchaseFrequency(){const groups={};for(const e of expenses.filter(x=>x.kind==='Niaga'))for(const item of (e.items||[])){const key=keyFor(item.category,item.name);groups[key]=groups[key]||{name:item.name,category:item.category,dates:[]};groups[key].dates.push({date:e.date,id:e.id})}const rows=Object.values(groups).map(x=>{const dates=[...new Set(x.dates.map(d=>d.date))].sort();const gaps=[];for(let i=1;i<dates.length;i++)gaps.push((new Date(dates[i]+'T00:00:00')-new Date(dates[i-1]+'T00:00:00'))/86400000);return {...x,count:dates.length,latest:dates[dates.length-1],avg:gaps.length?Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length):null}}).sort((a,b)=>String(b.latest).localeCompare(String(a.latest)));$('frequencyList').innerHTML=rows.length?rows.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.category)} • ${x.count} rekod belian • Terakhir: ${x.latest}</div></div><div class="amount">${x.avg===null?'Belum cukup data':('± '+x.avg+' hari sekali')}</div></div>`).join(''):'<div class="empty">Rekod pembelian dahulu untuk lihat kekerapan.</div>'}
 function renderPriceHistory(){const rows=[];for(const [key,v] of Object.entries(priceBook)){const parts=key.split('::'),hist=(v.history||[]);for(let i=1;i<hist.length;i++){const prev=hist[i-1],now=hist[i];if(Number(prev.price)!==Number(now.price))rows.push({name:parts.slice(1).join('::'),date:now.date,old:prev.price,new:now.price,category:parts[0]})}}rows.sort((a,b)=>b.date.localeCompare(a.date));$('priceHistoryList').innerHTML=rows.length?rows.slice(0,30).map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.category)} • ${x.date}</div><div class="muted">${money(x.old)} → ${money(x.new)}</div></div><b class="${x.new>x.old?'price-up':'price-down'}">${x.new>x.old?'↑ Naik':'↓ Turun'} ${money(Math.abs(x.new-x.old))}</b></div>`).join(''):'<div class="empty">Belum ada perubahan harga direkodkan.</div>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.delExpense=id=>{if(confirm('Padam rekod ini?')){expenses=expenses.filter(e=>e.id!==id);save()}};
