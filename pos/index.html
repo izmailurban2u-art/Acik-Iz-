@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717"><title>Acik Iz POS</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="pos.css">
+</head>
+<body>
+<header><div class="brand">ACIK IZ <span>POS</span></div><div class="sub">Sistem jualan • resipi • stok • kos sebenar</div></header>
+<nav id="tabs">
+<button data-page="home" class="active">Ringkasan</button><button data-page="sales">Jualan POS</button><button data-page="recipes">Recipe</button><button data-page="stock">Stok</button><button data-page="purchases">Pembelian</button><button data-page="reports">Laporan</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<h1>Ringkasan kedai</h1><div class="stats" id="stats"></div>
+<div class="panel"><h2>Aliran sistem</h2><p>Rekod pembelian → stok batch → Recipe menu/bancuhan → jualan → laporan penggunaan dan kos.</p><p class="notice">Modul ini ialah asas POS berasingan. Data demo disimpan pada peranti ini sahaja. Sambungan pangkalan data dan Belanja Niaga belum diaktifkan.</p></div>
+<div class="panel"><h2>Perkara penting</h2><ul><li>Bahan sama boleh diasingkan ikut kegunaan, contohnya Kicap Gajah – Goreng Kuetiau dan Kicap Gajah – Bancuhan Kicap.</li><li>Setiap pembelian disimpan sebagai batch berasingan bersama pembekal dan harga.</li><li>Recipe boleh guna bahan mentah atau hasil bancuhan/portion yang telah disediakan.</li><li>Kos sebenar hanya dianggap tepat selepas kuantiti, hasil batch dan baki fizikal disahkan.</li></ul></div>
+</section>
+<section id="sales" class="page"><h1>Jualan POS</h1>
+<div class="cols"><div class="panel"><h2>Menu untuk dijual</h2><form id="saleForm"><label>Menu</label><select id="saleRecipe" required></select><label>Kuantiti</label><input id="saleQty" type="number" min="1" step="1" value="1" required><button class="primary">Rekod jualan</button></form></div><div class="panel"><h2>Jualan hari ini</h2><div id="todaySales"></div></div></div>
+</section>
+<section id="recipes" class="page"><h1>Recipe</h1>
+<div class="panel"><h2>Tambah Recipe</h2><form id="recipeForm">
+<label>Jenis recipe</label><select id="recipeType"><option value="menu">Recipe Menu (contoh: Roti John)</option><option value="prep">Recipe Bancuhan / Batch (contoh: Kicap, Cili Jeruk, Inti Roti John)</option></select>
+<label>Nama recipe</label><input id="recipeName" placeholder="Nama menu atau bancuhan" required>
+<div id="priceField"><label>Harga jual menu (RM)</label><input id="recipePrice" type="number" min="0" step="0.01" value="0"></div>
+<div id="yieldField"><label>Hasil satu batch (berapa pek / botol / portion)</label><input id="recipeYield" type="number" min="1" step="1" value="1"></div>
+<label>Komponen recipe</label><div id="recipeLines"></div><button type="button" class="secondary" id="addRecipeLine">＋ Tambah bahan / bancuhan</button>
+<button class="primary">Simpan Recipe</button></form></div>
+<div class="panel"><h2>Rekod hasil batch bancuhan</h2><form id="prepForm"><label>Bancuhan / produk persediaan</label><select id="prepRecipe" required></select><label>Jumlah hasil siap (pek / botol / portion)</label><input id="prepQty" type="number" min="1" step="1" value="1" required><button class="primary">Rekod batch siap & tolak bahan</button></form><p class="note">Masukkan jumlah hasil sebenar selepas Boss siapkan batch. Sistem akan gunakan Recipe untuk kira bahan yang digunakan.</p></div><div class="panel"><h2>Recipe tersimpan</h2><div id="recipeList"></div></div>
+</section>
+<section id="stock" class="page"><h1>Stok bahan & hasil bancuhan</h1>
+<div class="panel"><h2>Daftar bahan / stok berasingan</h2><form id="ingredientForm"><label>Nama bahan</label><input id="ingredientName" placeholder="Contoh: Kicap Gajah" required><label>Kegunaan khusus (asingkan)</label><input id="ingredientUse" placeholder="Contoh: Goreng Kuetiau / Bancuhan Kicap" required><label>Unit stok</label><input id="ingredientUnit" placeholder="botol, pek, tin, keping..." required><button class="primary">Daftar stok</button></form></div>
+<div class="panel"><h2>Kiraan stok fizikal</h2><form id="stocktakeForm"><label>Bahan yang dikira</label><select id="stocktakeIngredient" required></select><label>Baki sebenar yang Boss kira</label><input id="stocktakeQty" type="number" min="0" step="0.01" required><label>Sebab pelarasan (contoh: kiraan tutup hari)</label><input id="stocktakeNote" placeholder="Nota ringkas"><button class="primary">Sahkan kiraan fizikal</button></form><p class="note">Sistem akan rekod beza antara anggaran POS dan kiraan sebenar. Rekod lama tidak dipadam.</p></div><div class="panel"><h2>Baki stok</h2><div id="stockList"></div></div>
+</section>
+<section id="purchases" class="page"><h1>Pembelian & pembekal</h1>
+<div class="panel"><h2>Rekod stok masuk (batch baru)</h2><form id="purchaseForm"><label>Bahan / stok kegunaan</label><select id="purchaseIngredient" required></select><label>Pembekal / kedai</label><input id="supplier" placeholder="Contoh: Kedai A" required><div class="two"><div><label>Kuantiti dibeli</label><input id="purchaseQty" type="number" min="0.01" step="0.01" required></div><div><label>Harga seunit (RM)</label><input id="purchasePrice" type="number" min="0" step="0.01" required></div></div><label>Rujukan batch / nota (pilihan)</label><input id="batchNote" placeholder="Contoh: Batch 1 - 1 Jan"><button class="primary">Simpan pembelian</button></form></div>
+<div class="panel"><h2>Sejarah pembelian & harga alternatif</h2><div id="purchaseList"></div></div>
+</section>
+<section id="reports" class="page"><h1>Laporan kos & penggunaan</h1>
+<div class="panel"><h2>Jualan ikut menu hari ini</h2><div id="menuReport"></div></div>
+<div class="panel"><h2>Penggunaan bahan hari ini</h2><div id="usageReport"></div></div>
+<div class="panel"><h2>Hasil batch bancuhan</h2><div id="batchReport"></div></div>
+<div class="panel"><h2>Nota ketepatan</h2><p>Anggaran penggunaan daripada recipe akan dipisahkan daripada kiraan fizikal. Selepas Boss kira baki sebenar, rekod pelarasan supaya kadar hasil batch menjadi semakin tepat.</p></div>
+</section>
+</main><footer>Acik Iz • Dari kuali turun ke hati</footer>
+<script src="app.js"></script>
+</body></html>
