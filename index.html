@@ -163,7 +163,7 @@ button:disabled{opacity:.55}
     </div>
     <div id="expenseList" class="list" style="margin-top:12px"></div>
   </section>
-  <p class="note">Data versi awal disimpan dalam browser telefon ini sahaja. Buat backup berkala dan jangan clear data browser jika belum ada backup.</p>
+  <p class="note">Belanja Niaga disimpan online selepas log masuk melalui System Kedai. Belanja Rumah kekal tersimpan pada peranti ini.</p>
 </main>
 <footer>ACIK IZ • Belanja lebih tersusun</footer>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -324,4 +324,6 @@ $('readBtn').onclick=async()=>{const f=$('ocrFile').files[0];if(!f)return alert(
 $('useOcrBtn').onclick=()=>{showForm();$('receiptPreview').src=ocrImage;$('receiptPreview').classList.toggle('hidden',!ocrImage);receiptData=ocrImage;const t=$('ocrText').value;const amounts=(t.match(/(?:RM|MYR)?\s*\d{1,5}[.,]\d{2}/gi)||[]).map(x=>Number(x.replace(/[^0-9.,]/g,'').replace(',','.'))).filter(x=>x>0);if(kind==='Rumah'){if(amounts.length)$('houseAmount').value=Math.max(...amounts).toFixed(2);$('houseDescription').value='Belanja (semak daripada resit)'}else{alert('Resit dibaca. Pilih barang yang dibeli dan semak harga/kuantiti sebelum simpan.')}$('ocrPanel').classList.add('hidden')};
 fillCats();$('date').value=today();render();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./cloud.js?v=1"></script>
 </body></html>
