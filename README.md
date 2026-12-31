@@ -15,8 +15,9 @@ Rekod belanja Niaga dan Rumah.
 
 ## Resit dan data
 - Gambar resit dan OCR dikekalkan.
-- Data disimpan pada browser/peranti ini sahaja (localStorage); belum ada cloud sync atau backup automatik.
-- Jangan clear data browser sebelum membuat backup.
+- Belanja Niaga disimpan dalam Supabase selepas pengguna log masuk melalui System Kedai (PIN sedia ada). PWA membaca sesi owner yang sama.
+- Belanja Rumah kekal setempat pada peranti ini dan tidak dihantar ke POS/Supabase.
+- Rekod belian Niaga dan pergerakan stok disimpan dalam pangkalan data; jangan padam rekod secara manual.
 
 ## POS
 - Modul POS percubaan telah dikeluarkan daripada PWA Belanja Niaga. Semua jualan direkodkan melalui POS Kedai dalam PWA Acik Iz Kedai.
