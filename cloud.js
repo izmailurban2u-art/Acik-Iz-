@@ -281,7 +281,9 @@
   }
 
   function hideNiagaPanels(hidden) {
-    ["stockPanel","frequencyPanel","priceHistoryPanel"].forEach(id => $(id).classList.toggle("hidden", hidden));
+    // Stock physical-audit panel is intentionally hidden; opening balances are managed with Mat.
+    $("stockPanel").classList.add("hidden");
+    ["frequencyPanel","priceHistoryPanel"].forEach(id => $(id).classList.toggle("hidden", hidden));
   }
 
   function lockNiaga(message) {
