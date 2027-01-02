@@ -373,18 +373,37 @@
   };
 
   window.delExpense = async id => {
+    const target = expenses.find(x => Number(x.id) === Number(id));
+    // Belanja Rumah is local-only; do not send it to Supabase.
+    if (target?.kind === "Rumah") {
+      if (!confirm("Padam rekod Belanja Rumah ini?")) return;
+      expenses = expenses.filter(x => !(Number(x.id) === Number(id) && x.kind === "Rumah"));
+      localStorage.setItem("acikIzExpenses", JSON.stringify(expenses));
+      render();
+      return;
+    }
+
     const receipt = receiptById.get(Number(id));
-    if (!cloudReady || !receipt?.resit_id) return;
+    if (!cloudReady || !receipt?.resit_id) {
+      alert("Rekod Belanja Niaga belum dapat dikenal pasti. Semak sambungan Supabase dan cuba semula.");
+      return;
+    }
     if (!confirm("Batalkan semua barang dalam resit ini? Stok akan dipulangkan melalui rekod pelarasan.")) return;
-    const { error } = await cloud.from("niaga_belian")
+    const { data, error } = await cloud.from("niaga_belian")
       .update({ dibatalkan: true })
       .eq("resit_id", receipt.resit_id)
-      .eq("dibatalkan", false);
+      .eq("dibatalkan", false)
+      .select("id");
     if (error) {
       alert("Belian belum dapat dibatalkan: " + error.message);
       return;
     }
+    if (!data?.length) {
+      alert("Tiada rekod belian berubah. Kemungkinan akses UPDATE atau polisi Supabase menghalang tindakan ini.");
+      return;
+    }
     await loadCloudData();
+    alert("Rekod Belanja Niaga berjaya dibatalkan.");
   };
 
   window.setStockCount = async (encodedKey, encodedName, encodedUnit) => {
