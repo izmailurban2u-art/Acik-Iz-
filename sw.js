@@ -1,4 +1,4 @@
-const CACHE='acik-iz-v9';
+const CACHE='acik-iz-v10';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./cloud.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
