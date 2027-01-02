@@ -151,7 +151,7 @@
         priceBook[key] = state;
       }
     }
-    cats.Niaga = Object.keys(catalogue).sort((a,b) => a.localeCompare(b, "ms"));
+    cats.Niaga = Object.keys(catalogue).sort((a,b) => a === "Gas Masak" ? 1 : b === "Gas Masak" ? -1 : a.localeCompare(b, "ms"));
     savePriceStores();
   }
 
